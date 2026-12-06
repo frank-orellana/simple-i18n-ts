@@ -9,15 +9,16 @@ export class Language<M> {
     this.messages = messages;
   }
 
-  applyPartial(partialMsgs: Partial<M>) {
+  applyPartial(partialMsgs: Partial<M>): M {
     const baseLang = this.fallbackLang
       ? this.fallbackLang.applyPartial(this.messages)
       : {};
-    const newMsgs: M = Object.assign<any, M, Partial<M>>(baseLang, this.messages, partialMsgs);
-    return newMsgs;
+    return { ...baseLang, ...this.messages, ...partialMsgs } as M;
   }
 }
 export interface Messages {
+  // `any` (not `unknown`) so that interface types, not only object literals, can be used as messages
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [x: string]: any;
 }
 
@@ -62,7 +63,7 @@ export class I18N<M extends Messages> {
   }
 
   selectLang(newLang?: string) {
-    let lang: string =
+    const lang: string =
       newLang ??
       (typeof window !== "undefined"
         ? window.navigator.languages[0]

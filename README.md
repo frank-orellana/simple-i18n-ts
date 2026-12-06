@@ -124,6 +124,7 @@ pnpm install      # also builds the library into dist/
 pnpm test         # run the tests in watch mode
 pnpm coverage     # run the tests once with a coverage report
 pnpm build        # compile src/ into dist/
+pnpm lint         # check the code with ESLint
 pnpm format       # format the code with Prettier
 ```
 

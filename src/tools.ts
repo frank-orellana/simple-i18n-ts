@@ -3,7 +3,7 @@
  */
 export function matchLang(
   lang: string,
-  availableLanguages: Map<string, any>,
+  availableLanguages: ReadonlyMap<string, unknown>,
   defaultLang: string
 ): string {
   if (availableLanguages.has(lang)) return lang;

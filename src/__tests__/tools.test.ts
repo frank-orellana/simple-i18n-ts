@@ -3,7 +3,7 @@ import { matchLang } from "../tools";
 
 describe("tools", () => {
   it("matches simple lang", () => {
-    const availableLanguages = new Map<string, any>([
+    const availableLanguages = new Map<string, null>([
       ["en", null],
       ["es", null],
     ]);
@@ -16,8 +16,8 @@ describe("tools", () => {
     expect(matchLang("es-ES", availableLanguages, "en")).toBe("es");
   });
 
-  it("matches simple lang", () => {
-    const availableLanguages = new Map<string, any>([
+  it("matches simple lang 2", () => {
+    const availableLanguages = new Map<string, null>([
       ["en", null],
       ["en-GB", null],
       ["es", null],
