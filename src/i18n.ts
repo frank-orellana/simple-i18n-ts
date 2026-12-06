@@ -13,8 +13,7 @@ export class Language<M> {
     const baseLang = this.fallbackLang
       ? this.fallbackLang.applyPartial(this.messages)
       : {};
-    const newMsgs: M = Object.assign<any, M>(baseLang, this.messages);
-    Object.assign(newMsgs, partialMsgs);
+    const newMsgs: M = Object.assign<any, M, Partial<M>>(baseLang, this.messages, partialMsgs);
     return newMsgs;
   }
 }
