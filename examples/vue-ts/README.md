@@ -1,16 +1,54 @@
-# Vue 3 + Typescript + Vite
+# simple-i18n-ts: Vue 3 example
 
-This template should help get you started developing with Vue 3 and Typescript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+A small Vue 3 + TypeScript + Vite app that uses [simple-i18n-ts](../../README.md) to switch between English and Spanish. It shows plain string messages, messages that are functions (`counter(count)`), messages containing HTML, and changing the language at runtime.
 
-## Recommended IDE Setup
+## Running the example
 
-- [VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.volar)
+This example uses the library from this repository, not the published npm package (`"simple-i18n-ts": "link:..\\.."` in `package.json`). That means the library has to be built first.
 
-## Type Support For `.vue` Imports in TS
+Requires Node.js and [pnpm](https://pnpm.io/).
 
-Since TypeScript cannot handle type information for `.vue` imports, they are shimmed to be a generic Vue component type by default. In most cases this is fine if you don't really care about component prop types outside of templates. However, if you wish to get actual prop types in `.vue` imports (for example to get props validation when using manual `h(...)` calls), you can enable Volar's Take Over mode by following these steps:
+1. In the repository root, install dependencies. This also builds the library into `dist/`:
 
-1. Run `Extensions: Show Built-in Extensions` from VSCode's command palette, look for `TypeScript and JavaScript Language Features`, then right click and select `Disable (Workspace)`. By default, Take Over mode will enable itself if the default TypeScript extension is disabled.
-2. Reload the VSCode window by running `Developer: Reload Window` from the command palette.
+   ```sh
+   pnpm install
+   ```
 
-You can learn more about Take Over mode [here](https://github.com/johnsoncodehk/volar/discussions/471).
+2. Install the example's dependencies:
+
+   ```sh
+   cd examples/vue-ts
+   pnpm install
+   ```
+
+3. Start the dev server:
+
+   ```sh
+   pnpm dev
+   ```
+
+   Open the URL it prints (normally http://localhost:5173). The page starts in your browser's language if it is English or Spanish, and in English otherwise. Use the **English** and **Espanol** buttons to switch.
+
+If you change the library's code in `src/`, run `pnpm build` in the repository root again. The example uses the compiled `dist/` folder, not the source.
+
+## Other commands
+
+Run these in `examples/vue-ts`:
+
+```sh
+pnpm build     # type-check with vue-tsc, then build for production into dist/
+pnpm preview   # serve the production build locally
+pnpm test      # run the tests with Vitest
+```
+
+## Where to look
+
+| File | What it shows |
+|---|---|
+| [src/locales/en.ts](src/locales/en.ts), [src/locales/es.ts](src/locales/es.ts) | The translations. Add a key to `en.ts` but not to `es.ts` and the type check fails. |
+| [src/App.vue](src/App.vue) | Creates the reactive `I18N` instance and registers both languages. |
+| [src/components/HelloWorld.vue](src/components/HelloWorld.vue) | Uses the messages in a template and switches language with `i18n.selectLang()`. |
+
+## Recommended editor setup
+
+[VS Code](https://code.visualstudio.com/) with the [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) extension, which provides type checking inside `.vue` files.

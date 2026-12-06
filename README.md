@@ -1,10 +1,24 @@
-# Description
-Simple minimalist library to use internationalization in any typescript or javascript project, using automatic typescript validation for keys and language files.
+# simple-i18n-ts
 
-# Usage
+A small internationalization (i18n) library for TypeScript and JavaScript projects. Translations are plain objects. TypeScript checks that every language has the same keys as the default one, so a missing or misspelled key shows up as a compile error, not as a blank on the page.
 
-## Basic usage
-```js
+## Installation
+
+```sh
+pnpm add simple-i18n-ts
+# or
+npm install simple-i18n-ts
+```
+
+The package is published as an ES module.
+
+## Usage
+
+### Basic usage
+
+```ts
+import { I18N } from 'simple-i18n-ts'
+
 const en = {
   simple: 'Some text',
   complex: (num: number) => `There are ${num} things`,
@@ -23,10 +37,11 @@ const es = {
 }
 
 const i18n = new I18N(en)
-i18n.add('es', es)
+i18n.add('es', es) // TypeScript errors here if `es` is missing a key from `en`
 
 const t = i18n.msg
 
+i18n.selectLang('en')
 console.log(t.simple) // => 'Some text'
 console.log(t.complex(5)) // => 'There are 5 things'
 console.log(t.formattedDate(2, 3)) // => 'Today is April 2'
@@ -37,24 +52,49 @@ console.log(t.complex(5)) // => 'Hay 5 cosas'
 console.log(t.formattedDate(2, 3)) // => 'Hoy es 2 de Abril'
 ```
 
-## Recommendations
+Messages can be strings, arrays, or functions, so plurals, interpolation and formatting are ordinary TypeScript.
+
+`i18n.msg` is a single object that is updated in place when the language changes. A reference to it, like `t` above, always shows the current language.
+
+### Choosing the language
+
+- `new I18N(messages, langName = 'en')` registers the default language. Missing translations fall back to it.
+- `selectLang('es')` switches language. Language tags are matched loosely, so `'es-MX'` falls back to `'es'` and then to the default language.
+- `selectLang()` with no argument uses the browser's preferred language (`navigator.languages[0]`). The constructor calls it, so in a browser the user's language is selected automatically. Outside a browser it uses the default language.
+- `currentLang` is the language that was requested. `realCurrentLang` is the language actually in use after fallback.
+
+### Partial translations
+
+Use `addPartial` for a language that only overrides some messages. Every other key comes from the fallback language, which is the default language unless you name another:
+
+```ts
+i18n.add('es', es)
+i18n.addPartial('es-AR', { simple: 'Algún texto, che' }, 'es')
+```
+
 ### Translation files
-Create translation files in a `locales` folder, they can be js or ts files, ts is recommended to take full advantage of validation.
-```js
-//en.ts or en.js
+
+Keep each language in its own file, for example in a `locales` folder. TypeScript files are recommended, because the key checking depends on them.
+
+```ts
+// locales/en.ts
 export const en = {
   testString: "test",
 }
 
-//es.ts or es.js
+// locales/es.ts
 export const es = {
   testString: "prueba",
 }
 ```
 
-## Vue
-```js
-// In your scripts
+### Vue
+
+Wrap the instance in `reactive` so templates re-render when the language changes:
+
+```ts
+// In <script setup>
+import { reactive } from 'vue'
 import { I18N } from 'simple-i18n-ts'
 import { en } from './locales/en'
 import { es } from './locales/es'
@@ -62,14 +102,31 @@ import { es } from './locales/es'
 const i18n = reactive(new I18N(en))
 i18n.add('es', es)
 
-const t = props.i18n.msg // Optional, to make templates shorter
-
-// In your templates
-{{t.testString}}
-
-// To change language:
-i18n.selectLang('es')
-
+const t = i18n.msg // optional, keeps templates shorter
 ```
-# Examples
-see examples folder
+
+```html
+<!-- In the template -->
+<p>{{ t.testString }}</p>
+<button @click="i18n.selectLang('es')">Español</button>
+```
+
+## Example
+
+[examples/vue-ts](examples/vue-ts) is a small Vue 3 + Vite app with an English/Spanish switcher. It uses this repository's code, not the npm package. To run it, follow the steps in [its README](examples/vue-ts/README.md#running-the-example).
+
+## Development
+
+Requires Node.js and [pnpm](https://pnpm.io/).
+
+```sh
+pnpm install      # also builds the library into dist/
+pnpm test         # run the tests in watch mode
+pnpm coverage     # run the tests once with a coverage report
+pnpm build        # compile src/ into dist/
+pnpm format       # format the code with Prettier
+```
+
+## License
+
+MIT
