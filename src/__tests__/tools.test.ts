@@ -33,4 +33,18 @@ describe("tools", () => {
     expect(matchLang("es-MX", availableLanguages, "en")).toBe("es-MX");
     expect(matchLang("es-CL", availableLanguages, "en")).toBe("es");
   });
+
+  it("matches base languages of any length and separator", () => {
+    const availableLanguages = new Map<string, null>([
+      ["en", null],
+      ["fi", null],
+      ["fil", null],
+      ["es", null],
+    ]);
+
+    expect(matchLang("fil-PH", availableLanguages, "en")).toBe("fil");
+    expect(matchLang("fi-FI", availableLanguages, "en")).toBe("fi");
+    expect(matchLang("es_MX", availableLanguages, "en")).toBe("es");
+    expect(matchLang("haw-US", availableLanguages, "en")).toBe("en");
+  });
 });

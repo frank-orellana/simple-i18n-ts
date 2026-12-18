@@ -1,4 +1,4 @@
-import { it, describe, expect } from "vitest";
+import { it, describe, expect, expectTypeOf, vi, afterEach } from "vitest";
 import { I18N } from "../i18n";
 
 describe("I18N", () => {
@@ -36,7 +36,7 @@ describe("I18N", () => {
     expect(i18n.msg.test).toBe("test");
   });
 
-  it("basic translations", () => {
+  it("falls back from a regional language to its base", () => {
     const en = { test: "test" };
     const es = { test: "prueba" };
 
@@ -220,5 +220,50 @@ describe("I18N fallbacks", () => {
     expect(i18n.getMessage("test3")).toBe("prueba3_es_MX");
     expect(i18n.getMessage("test2")).toBe("prueba2_es_419");
     expect(i18n.getMessage("test")).toBe("prueba_es");
+  });
+});
+
+describe("I18N defaults and browser language", () => {
+  const en = { test: "test", count: (n: number) => `${n} things` };
+  const es = { test: "prueba", count: (n: number) => `${n} cosas` };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("uses 'en' as the default language name when given an empty one", () => {
+    const i18n = new I18N(en, "");
+    i18n.add("es", es);
+
+    expect(i18n.defaultLangName).toBe("en");
+    i18n.selectLang("fr");
+    expect(i18n.realCurrentLang).toBe("en");
+    expect(i18n.msg.test).toBe("test");
+  });
+
+  it("selects the browser's preferred language", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["es-MX", "en"] } });
+    const i18n = new I18N(en);
+    i18n.add("es", es);
+
+    i18n.selectLang();
+    expect(i18n.currentLang).toBe("es-MX");
+    expect(i18n.realCurrentLang).toBe("es");
+    expect(i18n.msg.test).toBe("prueba");
+  });
+
+  it("uses the default language when the browser reports none", () => {
+    vi.stubGlobal("window", { navigator: { languages: [] } });
+    const i18n = new I18N(en);
+
+    expect(i18n.currentLang).toBe("en");
+    expect(i18n.msg.test).toBe("test");
+  });
+
+  it("getMessage returns the message's own type", () => {
+    const i18n = new I18N(en);
+
+    expectTypeOf(i18n.getMessage("count")).toEqualTypeOf<(n: number) => string>();
+    expect(i18n.getMessage("count")(2)).toBe("2 things");
   });
 });

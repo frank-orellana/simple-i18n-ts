@@ -1,13 +1,10 @@
-/** Matches a given language to the list of available languages
- * i.e es-ES might be matched to es if es-ES is not available
- */
+/** Returns `lang` if available, else its base language (`es-MX` or `es_MX` → `es`), else `defaultLang`. */
 export function matchLang(
   lang: string,
   availableLanguages: ReadonlyMap<string, unknown>,
   defaultLang: string
 ): string {
   if (availableLanguages.has(lang)) return lang;
-  else if (availableLanguages.has(lang.substring(0, 2)))
-    return lang.substring(0, 2);
-  else return defaultLang;
+  const base = lang.split(/[-_]/)[0];
+  return availableLanguages.has(base) ? base : defaultLang;
 }
