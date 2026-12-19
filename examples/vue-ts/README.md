@@ -1,6 +1,6 @@
 # simple-i18n-ts: Vue 3 example
 
-A small Vue 3 + TypeScript + Vite app that uses [simple-i18n-ts](../../README.md) to switch between English and Spanish. It shows plain string messages, messages that are functions (`counter(count)`), messages containing HTML, and changing the language at runtime.
+A small Vue 3 + TypeScript + Vite app that uses [simple-i18n-ts](../../README.md) to switch between six languages: US and British English, Spanish, French, German and Chinese. It shows plain string messages, messages that are functions (`counter(count)`), messages containing HTML, a partial translation (British English only overrides the words spelled differently, like *colour*), and changing the language at runtime.
 
 ## Running the example
 
@@ -27,7 +27,7 @@ Requires Node.js and [pnpm](https://pnpm.io/).
    pnpm dev
    ```
 
-   Open the URL it prints (normally http://localhost:5173). The page starts in your browser's language if it is English or Spanish, and in English otherwise. Use the **English** and **Espanol** buttons to switch.
+   Open the URL it prints (normally http://localhost:5173). The page starts in your browser's language if it is one of the six, and in US English otherwise. Use the flag buttons to switch.
 
 If you change the library's code in `src/`, run `pnpm build` in the repository root again. The example uses the compiled `dist/` folder, not the source.
 
@@ -45,8 +45,9 @@ pnpm test      # run the tests with Vitest
 
 | File | What it shows |
 |---|---|
-| [src/locales/en.ts](src/locales/en.ts), [src/locales/es.ts](src/locales/es.ts) | The translations. Add a key to `en.ts` but not to `es.ts` and the type check fails. |
-| [src/App.vue](src/App.vue) | Creates the reactive `I18N` instance and registers both languages. |
+| [src/locales/](src/locales/) | The translations, one file per language. Add a key to `en.ts` but not to `es.ts` and the type check fails. [index.ts](src/locales/index.ts) lists the languages shown as buttons. |
+| [src/locales/en-GB.ts](src/locales/en-GB.ts) | A partial translation: only the messages that differ from US English. |
+| [src/App.vue](src/App.vue) | Creates the reactive `I18N` instance and registers the languages, with `addPartial` for British English. |
 | [src/components/HelloWorld.vue](src/components/HelloWorld.vue) | Uses the messages in a template and switches language with `i18n.selectLang()`. |
 
 ## Recommended editor setup

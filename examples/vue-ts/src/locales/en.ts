@@ -4,5 +4,6 @@ export default {
   vscode: "VSCode",
   seeReadme: (file: string) => `See <code>${file}</code> for more information.`,
   counter: (count: number) => `count is: ${ count }`,
+  favoriteColor: "My favorite color is green.",
   editToTestHMR: `Edit <code>components/HelloWorld.vue</code> to test hot module replacement.`
 }

@@ -33,6 +33,8 @@ const t = props.i18n.msg
     <a href="https://v3.vuejs.org/" target="_blank">Vue 3 Docs</a>
   </p>
 
+  <p>{{ t.favoriteColor }}</p>
+
   <button type="button" @click="count++">{{ t.counter(count) }}</button>
   <br />
   <button

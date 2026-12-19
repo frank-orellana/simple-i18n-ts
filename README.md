@@ -65,12 +65,23 @@ Messages can be strings, arrays, or functions, so plurals, interpolation and for
 
 ### Partial translations
 
-Use `addPartial` for a language that only overrides some messages. Every other key comes from the fallback language, which is the default language unless you name another:
+Use `addPartial` for a language that only overrides some messages. Every other key comes from the fallback language, which is the default language unless you name another. For example, British English only needs the words spelled differently:
 
 ```ts
-i18n.add('es', es)
-i18n.addPartial('es-AR', { simple: 'Algún texto, che' }, 'es')
+const en = {
+  greeting: 'Hello',
+  color: 'Color',
+}
+
+const i18n = new I18N(en)
+i18n.addPartial('en-GB', { color: 'Colour' })
+
+i18n.selectLang('en-GB')
+i18n.msg.color    // => 'Colour'
+i18n.msg.greeting // => 'Hello' (from en)
 ```
+
+To fall back to a language other than the default, pass it as the third argument, e.g. `i18n.addPartial('es-AR', esAR, 'es')`.
 
 ### Translation files
 
