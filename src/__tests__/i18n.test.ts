@@ -267,3 +267,33 @@ describe("I18N defaults and browser language", () => {
     expect(i18n.getMessage("count")(2)).toBe("2 things");
   });
 });
+
+describe("I18N 0.2 API", () => {
+  const en = { test: "test", test2: "test2" };
+
+  it("addPartial throws when the fallback language is not registered", () => {
+    const i18n = new I18N(en);
+    expect(() => i18n.addPartial("es-AR", { test: "prueba" }, "es")).toThrow(
+      'Unknown fallback language "es"'
+    );
+  });
+
+  it("stores plain messages in langs and defaultLang", () => {
+    const i18n = new I18N(en);
+    i18n.addPartial("en-GB", { test2: "test2_GB" });
+
+    expect(i18n.defaultLang).toBe(en);
+    expect(i18n.langs.get("en-GB")).toEqual({ test: "test", test2: "test2_GB" });
+  });
+
+  it("accepts messages typed with an interface", () => {
+    interface AppMessages {
+      title: string;
+      count(n: number): string;
+    }
+    const msgs: AppMessages = { title: "Title", count: (n) => `${n}` };
+    const i18n = new I18N<AppMessages>(msgs);
+
+    expect(i18n.msg.count(3)).toBe("3");
+  });
+});

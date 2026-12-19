@@ -111,6 +111,14 @@ const t = i18n.msg // optional, keeps templates shorter
 <button @click="i18n.selectLang('es')">Español</button>
 ```
 
+## Upgrading from 0.1
+
+Typical usage (`new I18N`, `add`, `addPartial`, `selectLang`, `msg`) is unchanged. Update your code only if it uses one of these:
+
+- **`langs` and `defaultLang` hold the messages directly.** Replace `i18n.langs.get('es')?.messages` with `i18n.langs.get('es')`, and `i18n.defaultLang.messages` with `i18n.defaultLang`.
+- **The `Language`, `Messages` and `AddOptions` exports are removed.** Where you used `Messages` as a type constraint, use `object`, e.g. `<M extends object>`.
+- **`addPartial` throws if the fallback language isn't registered yet.** Before, it silently registered nothing. Call `add` for the fallback language first.
+
 ## Example
 
 [examples/vue-ts](examples/vue-ts) is a small Vue 3 + Vite app with an English/Spanish switcher. It uses this repository's code, not the npm package. To run it, follow the steps in [its README](examples/vue-ts/README.md#running-the-example).

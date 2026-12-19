@@ -1,58 +1,30 @@
 import { matchLang } from "./tools.js";
 
-export class Language<M> {
-  messages: M;
-  fallbackLang: Language<M> | null | undefined;
-
-  constructor(messages: M, fallbackLang?: Language<M> | null) {
-    this.fallbackLang = fallbackLang;
-    this.messages = messages;
-  }
-
-  applyPartial(partialMsgs: Partial<M>): M {
-    const baseLang = this.fallbackLang
-      ? this.fallbackLang.applyPartial(this.messages)
-      : {};
-    return { ...baseLang, ...this.messages, ...partialMsgs } as M;
-  }
-}
-export interface Messages {
-  // `any` (not `unknown`) so that interface types, not only object literals, can be used as messages
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [x: string]: any;
-}
-
-/** @deprecated Not used by the library; will be removed in the next major version. */
-export interface AddOptions {
-  fallback: string;
-}
-
 /** Holds the translations of several languages and exposes the selected one as `msg`. */
-export class I18N<M extends Messages> {
+export class I18N<M extends object> {
   static readonly defaultLangName = "en";
-  langs = new Map<string, Language<M>>();
 
+  /** Every registered language. Languages added with `addPartial` are stored already merged with their fallback. */
+  readonly langs = new Map<string, M>();
   /** Messages of the selected language. Updated in place by `selectLang`, so references to it stay current. */
   readonly msg: M;
-  _defaultLangName: string;
-  _currentLang: string;
-  _realCurrentLang: string;
+  /** The language that missing translations fall back to. */
+  readonly defaultLangName: string;
+  // Public rather than `private` so `reactive(new I18N(...))` in Vue keeps the I18N type.
+  /** @internal */ _currentLang: string;
+  /** @internal */ _realCurrentLang: string;
 
   constructor(defaultMsgs: M, langName = I18N.defaultLangName) {
-    this._defaultLangName = langName || I18N.defaultLangName;
-    this._currentLang = this._realCurrentLang = this._defaultLangName;
-    this.langs.set(this._defaultLangName, new Language(defaultMsgs, null));
+    this.defaultLangName = langName || I18N.defaultLangName;
+    this._currentLang = this._realCurrentLang = this.defaultLangName;
+    this.langs.set(this.defaultLangName, defaultMsgs);
     this.msg = { ...defaultMsgs };
     this.selectLang();
   }
 
-  /** The language that missing translations fall back to. */
-  get defaultLangName() {
-    return this._defaultLangName;
-  }
-
-  get defaultLang() {
-    return this.langs.get(this.defaultLangName) as Language<M>;
+  /** Messages of the default language. */
+  get defaultLang(): M {
+    return this.langs.get(this.defaultLangName) as M;
   }
 
   /** The language last requested with `selectLang`, e.g. `en-GB`. */
@@ -73,20 +45,22 @@ export class I18N<M extends Messages> {
   selectLang(lang = browserLang() ?? this.defaultLangName) {
     this._currentLang = lang;
     this._realCurrentLang = matchLang(lang, this.langs, this.defaultLangName);
-    Object.assign(this.msg, this.langs.get(this._realCurrentLang)?.messages);
+    Object.assign(this.msg, this.langs.get(this._realCurrentLang));
   }
 
   /** Registers a complete translation. */
   add(langName: string, messages: M) {
-    this.langs.set(langName, new Language<M>(messages, null));
+    this.langs.set(langName, messages);
   }
 
-  /** Registers a translation of only some messages; the rest come from `fallbackLangName`. */
+  /**
+   * Registers a translation of only some messages; the rest come from `fallbackLangName`.
+   * @throws if `fallbackLangName` has not been registered yet.
+   */
   addPartial(langName: string, messages: Partial<M>, fallbackLangName = this.defaultLangName) {
-    const fallbackLang = this.langs.get(fallbackLangName);
-    if (fallbackLang) {
-      this.langs.set(langName, new Language<M>(fallbackLang.applyPartial(messages), fallbackLang));
-    }
+    const fallback = this.langs.get(fallbackLangName);
+    if (!fallback) throw new Error(`Unknown fallback language "${fallbackLangName}"`);
+    this.langs.set(langName, { ...fallback, ...messages });
   }
 
   /** Returns one message of the selected language. Same as `msg[messageId]`. */

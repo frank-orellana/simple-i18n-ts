@@ -36,7 +36,7 @@ const t = props.i18n.msg
   <button type="button" @click="count++">{{ t.counter(count) }}</button>
   <br />
   <button type="button" @click="i18n.selectLang('en')">English</button>
-  <button type="button" @click="i18n.selectLang('es')">Espanol</button>
+  <button type="button" @click="i18n.selectLang('es')">Español</button>
   <p v-html="t.editToTestHMR"></p>
 </template>
 
