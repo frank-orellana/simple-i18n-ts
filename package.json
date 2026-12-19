@@ -1,14 +1,33 @@
 {
   "name": "simple-i18n-ts",
   "version": "0.2.0",
-  "description": "Simple internationalization library to use in typescript or javascript projects. Provides automated validation.",
+  "description": "Type-safe internationalization (i18n) for TypeScript and JavaScript. Translations are plain objects, and TypeScript flags missing keys. Works with Vue, React or no framework.",
+  "keywords": [
+    "i18n",
+    "internationalization",
+    "translation",
+    "localization",
+    "l10n",
+    "typescript",
+    "type-safe",
+    "vue",
+    "react"
+  ],
   "main": "dist/i18n.js",
   "types": "dist/i18n.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/i18n.d.ts",
+      "default": "./dist/i18n.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "type": "module",
   "scripts": {
     "test": "vitest",
     "coverage": "vitest run --coverage",
-    "build": "tsc",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx}\" ",
     "lint": "eslint",
     "prepare": "pnpm build",
@@ -20,6 +39,10 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/frank-orellana/simple-i18n-ts"
+  },
+  "homepage": "https://github.com/frank-orellana/simple-i18n-ts#readme",
+  "bugs": {
+    "url": "https://github.com/frank-orellana/simple-i18n-ts/issues"
   },
   "license": "MIT",
   "devDependencies": {

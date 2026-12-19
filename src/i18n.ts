@@ -1,7 +1,23 @@
 import { matchLang } from "./tools.js";
 
-/** Holds the translations of several languages and exposes the selected one as `msg`. */
+/**
+ * Holds the translations of several languages and exposes the selected one as `msg`.
+ *
+ * @example
+ * const en = { title: 'Hello', items: (n: number) => `${n} items` }
+ * const es = { title: 'Hola', items: (n: number) => `${n} artículos` }
+ *
+ * const i18n = new I18N(en)              // en is the default language
+ * i18n.add('es', es)                     // type error if es is missing a key from en
+ * i18n.addPartial('en-GB', { title: 'Hello!' }) // only the differences; the rest comes from en
+ *
+ * const t = i18n.msg
+ * i18n.selectLang('es')
+ * t.title    // => 'Hola'
+ * t.items(3) // => '3 artículos'
+ */
 export class I18N<M extends object> {
+  /** Name given to the default language when the constructor gets none: `"en"`. */
   static readonly defaultLangName = "en";
 
   /** Every registered language. Languages added with `addPartial` are stored already merged with their fallback. */
@@ -10,10 +26,18 @@ export class I18N<M extends object> {
   readonly msg: M;
   /** The language that missing translations fall back to. */
   readonly defaultLangName: string;
-  // Public rather than `private` so `reactive(new I18N(...))` in Vue keeps the I18N type.
+  // Public rather than `private`, so `reactive(new I18N(...))` in Vue keeps the I18N type
+  // (private members would still appear in the .d.ts). `stripInternal` hides them instead.
   /** @internal */ _currentLang: string;
   /** @internal */ _realCurrentLang: string;
 
+  /**
+   * @param defaultMsgs Messages of the default language. Their type defines the keys every other language must have.
+   * @param langName Name of the default language. Defaults to `"en"`.
+   *
+   * Requests the browser's preferred language (the default language outside a browser).
+   * It is selected as soon as a matching language is added with `add` or `addPartial`.
+   */
   constructor(defaultMsgs: M, langName = I18N.defaultLangName) {
     this.defaultLangName = langName || I18N.defaultLangName;
     this._currentLang = this._realCurrentLang = this.defaultLangName;
