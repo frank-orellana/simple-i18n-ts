@@ -12,6 +12,7 @@ i18n.add('fr', fr)
 i18n.add('de', de)
 i18n.add('zh', zh)
 i18n.addPartial('en-GB', enGB) // only the British spellings; the rest falls back to en
+i18n.selectLang() // pick the browser's language now that all languages are registered
 
 
 </script>

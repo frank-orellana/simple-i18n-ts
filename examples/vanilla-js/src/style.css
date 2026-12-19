@@ -1,0 +1,38 @@
+body {
+  font-family: system-ui, sans-serif;
+  color: #2c3e50;
+  text-align: center;
+  margin-top: 60px;
+}
+
+button {
+  font: inherit;
+  padding: 0.4em 0.8em;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.languages {
+  margin-top: 1.5em;
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0.25em;
+}
+
+.lang.active {
+  border-color: #42b983;
+  font-weight: bold;
+}
+
+.flag {
+  width: 1.33em;
+  height: 1em;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
+}
