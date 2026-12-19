@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      flag-icons:
+        specifier: ^7.9.0
+        version: 7.9.0
       simple-i18n-ts:
         specifier: link:..\..
         version: link:../..
@@ -292,6 +295,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  flag-icons@7.9.0:
+    resolution: {integrity: sha512-xI+DWCqwN7gDPcy9at1KzCOge0u3hIXKLEGmS81HYX62Vt5UCnIcp79OEWR+Y82ph8qdxags+llZfJPoEOuwRg==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -775,6 +781,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  flag-icons@7.9.0: {}
 
   fsevents@2.3.3:
     optional: true

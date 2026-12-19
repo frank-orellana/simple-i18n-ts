@@ -3,11 +3,13 @@
 // Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
 import HelloWorld from './components/HelloWorld.vue'
 import { I18N } from 'simple-i18n-ts'
-import { en, es } from './locales'
+import { en, es, fr, de } from './locales'
 import { reactive } from 'vue';
 
 const i18n = reactive(new I18N(en))
 i18n.add('es', es)
+i18n.add('fr', fr)
+i18n.add('de', de)
 
 
 </script>

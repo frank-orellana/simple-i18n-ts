@@ -10,6 +10,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "flag-icons": "^7.9.0",
     "simple-i18n-ts": "link:..\\..",
     "vue": "^3.5.47"
   },

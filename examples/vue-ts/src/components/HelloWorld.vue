@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { I18N } from 'simple-i18n-ts'
-import { en } from '../locales'
+import { en, languages } from '../locales'
 
 const props = defineProps<{ msg: string, i18n: I18N<typeof en> }>()
 
@@ -35,8 +35,17 @@ const t = props.i18n.msg
 
   <button type="button" @click="count++">{{ t.counter(count) }}</button>
   <br />
-  <button type="button" @click="i18n.selectLang('en')">English</button>
-  <button type="button" @click="i18n.selectLang('es')">Español</button>
+  <button
+    v-for="lang in languages"
+    :key="lang.code"
+    type="button"
+    class="lang"
+    :class="{ active: i18n.realCurrentLang === lang.code }"
+    :aria-pressed="i18n.realCurrentLang === lang.code"
+    @click="i18n.selectLang(lang.code)"
+  >
+    <img :src="lang.flag" alt="" class="flag" />{{ lang.name }}
+  </button>
   <p v-html="t.editToTestHMR"></p>
 </template>
 
@@ -55,5 +64,24 @@ code {
   padding: 2px 4px;
   border-radius: 4px;
   color: #304455;
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0.5em 0.25em 0;
+}
+
+.lang.active {
+  border-color: #42b983;
+  font-weight: bold;
+}
+
+.flag {
+  width: 1.33em;
+  height: 1em;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
 }
 </style>
