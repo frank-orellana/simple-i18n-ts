@@ -272,3 +272,64 @@ describe("I18N 0.2 API", () => {
     expect(i18n.msg.count(3)).toBe("3");
   });
 });
+
+describe("I18N selects languages as they are added", () => {
+  const en = { test: "test", color: "color" };
+  const es = { test: "prueba", color: "color" };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("switches to the browser's language once it is added", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["es-MX"] } });
+    const i18n = new I18N(en);
+    expect(i18n.realCurrentLang).toBe("en");
+
+    i18n.add("es", es);
+    expect(i18n.currentLang).toBe("es-MX");
+    expect(i18n.realCurrentLang).toBe("es");
+    expect(i18n.msg.test).toBe("prueba");
+  });
+
+  it("switches to a partial translation that matches better", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["en-GB"] } });
+    const i18n = new I18N(en);
+
+    i18n.addPartial("en-GB", { color: "colour" });
+    expect(i18n.realCurrentLang).toBe("en-GB");
+    expect(i18n.msg.color).toBe("colour");
+  });
+
+  it("switches to a language selected before it was added", () => {
+    const i18n = new I18N(en);
+    i18n.selectLang("es");
+    expect(i18n.realCurrentLang).toBe("en");
+
+    i18n.add("es", es);
+    expect(i18n.realCurrentLang).toBe("es");
+  });
+
+  it("keeps an explicitly selected language when others are added", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["es-MX"] } });
+    const i18n = new I18N(en);
+    i18n.selectLang("en");
+
+    i18n.add("es", es);
+    expect(i18n.realCurrentLang).toBe("en");
+    expect(i18n.msg.test).toBe("test");
+  });
+
+  it("does not switch for a language that is not a better match", () => {
+    const i18n = new I18N(en);
+    i18n.add("es", es);
+    expect(i18n.realCurrentLang).toBe("en");
+    expect(i18n.msg.test).toBe("test");
+  });
+
+  it("updates the messages when the language in use is replaced", () => {
+    const i18n = new I18N(en);
+    i18n.add("en", { test: "new test", color: "color" });
+    expect(i18n.msg.test).toBe("new test");
+  });
+});

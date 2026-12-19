@@ -48,19 +48,26 @@ export class I18N<M extends object> {
     Object.assign(this.msg, this.langs.get(this._realCurrentLang));
   }
 
-  /** Registers a complete translation. */
+  /**
+   * Registers a complete translation. If it is the best match for the requested
+   * language (see `currentLang`), or replaces the one in use, it is selected.
+   */
   add(langName: string, messages: M) {
     this.langs.set(langName, messages);
+    if (matchLang(this._currentLang, this.langs, this.defaultLangName) === langName) {
+      this.selectLang(this._currentLang);
+    }
   }
 
   /**
    * Registers a translation of only some messages; the rest come from `fallbackLangName`.
+   * Selected under the same conditions as `add`.
    * @throws if `fallbackLangName` has not been registered yet.
    */
   addPartial(langName: string, messages: Partial<M>, fallbackLangName = this.defaultLangName) {
     const fallback = this.langs.get(fallbackLangName);
     if (!fallback) throw new Error(`Unknown fallback language "${fallbackLangName}"`);
-    this.langs.set(langName, { ...fallback, ...messages });
+    this.add(langName, { ...fallback, ...messages });
   }
 
   /** Returns one message of the selected language. Same as `msg[messageId]`. */

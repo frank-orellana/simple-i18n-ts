@@ -5,7 +5,6 @@ import { en, enGB, es, languages } from './locales/index.js'
 const i18n = new I18N(en)
 i18n.add('es', es)
 i18n.addPartial('en-GB', enGB) // only the British spellings; the rest falls back to en
-i18n.selectLang() // pick the browser's language now that all languages are registered
 
 const t = i18n.msg // always holds the selected language's messages
 

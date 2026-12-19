@@ -48,10 +48,11 @@ import { es } from './locales/es'
 
 export const i18n = new I18N(en) // en is the default language
 i18n.add('es', es)               // TypeScript errors here if es is missing a key from en
-i18n.selectLang()                // start in the browser's language
 
 export const t = i18n.msg
 ```
+
+The page starts in the browser's language if it has been added (a browser set to `es-MX` gets `es`), and in the default language otherwise.
 
 ### 3. Use the messages
 
@@ -171,7 +172,8 @@ The translation files and `i18n.ts` work as plain `.js` files too. Add `// @ts-c
 
 - `new I18N(messages, langName = 'en')` registers the default language. Missing translations fall back to it.
 - `selectLang('es')` switches language. Language tags are matched loosely, so `'es-MX'` falls back to `'es'` and then to the default language.
-- `selectLang()` with no argument uses the browser's preferred language (`navigator.languages[0]`), or the default language outside a browser. Call it after registering all your languages: the constructor also calls it, but at that point only the default language exists.
+- The browser's preferred language (`navigator.languages[0]`) is requested automatically when the instance is created; outside a browser, the default language is. `selectLang()` with no argument requests it again.
+- `add` and `addPartial` switch to the language they register if it is the best match for the requested language. So registration order doesn't matter, and a language you selected explicitly is kept.
 - `currentLang` is the language that was requested. `realCurrentLang` is the language actually in use after fallback.
 
 ### Partial translations
@@ -190,11 +192,12 @@ To fall back to a language other than the default, pass it as the third argument
 
 ## Upgrading from 0.1
 
-Typical usage (`new I18N`, `add`, `addPartial`, `selectLang`, `msg`) is unchanged. Update your code only if it uses one of these:
+Typical usage (`new I18N`, `add`, `addPartial`, `selectLang`, `msg`) works as before. These changes may affect you:
 
 - **`langs` and `defaultLang` hold the messages directly.** Replace `i18n.langs.get('es')?.messages` with `i18n.langs.get('es')`, and `i18n.defaultLang.messages` with `i18n.defaultLang`.
 - **The `Language`, `Messages` and `AddOptions` exports are removed.** Where you used `Messages` as a type constraint, use `object`, e.g. `<M extends object>`.
 - **`addPartial` throws if the fallback language isn't registered yet.** Before, it silently registered nothing. Call `add` for the fallback language first.
+- **`add` and `addPartial` can change the selected language.** When the language they register is the best match for the requested one, they switch to it. In 0.1 the browser's language was only checked in the constructor, before your other languages were added, so it was effectively ignored. If you called `selectLang()` after registering languages to work around this, you can remove that call.
 
 ## Examples
 
