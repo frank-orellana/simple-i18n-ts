@@ -351,4 +351,29 @@ describe("I18N selects languages as they are added", () => {
     i18n.add("en", { test: "new test", color: "color" });
     expect(i18n.msg.test).toBe("new test");
   });
+
+  it("ignores a __proto__ key in translations parsed from JSON", () => {
+    const en = { test: "test" };
+    const es = JSON.parse('{"test": "prueba", "__proto__": {"injected": "yes"}}') as typeof en;
+
+    const i18n = new I18N(en);
+    i18n.add("es", es);
+    i18n.selectLang("es");
+
+    expect(i18n.msg.test).toBe("prueba");
+    expect(Object.getPrototypeOf(i18n.msg)).toBe(Object.prototype);
+    expect((i18n.msg as Record<string, unknown>).injected).toBeUndefined();
+  });
+
+  it("copies symbol keys like Object.assign", () => {
+    const key = Symbol("key");
+    const en = { test: "test", [key]: "en symbol" };
+    const es = { test: "prueba", [key]: "es symbol" };
+
+    const i18n = new I18N(en);
+    i18n.add("es", es);
+    i18n.selectLang("es");
+
+    expect(i18n.msg[key]).toBe("es symbol");
+  });
 });
