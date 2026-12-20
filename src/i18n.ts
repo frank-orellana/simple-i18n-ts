@@ -69,7 +69,7 @@ export class I18N<M extends object> {
   selectLang(lang = browserLang() ?? this.defaultLangName) {
     this._currentLang = lang;
     this._realCurrentLang = matchLang(lang, this.langs, this.defaultLangName);
-    Object.assign(this.msg, this.langs.get(this._realCurrentLang));
+    copyMessages(this.msg, this.langs.get(this._realCurrentLang) as M);
   }
 
   /**
@@ -97,6 +97,18 @@ export class I18N<M extends object> {
   /** Returns one message of the selected language. Same as `msg[messageId]`. */
   getMessage<K extends keyof M>(messageId: K): M[K] {
     return this.msg[messageId];
+  }
+}
+
+/**
+ * Copies the messages of `source` onto `target`, like `Object.assign`, but skips a
+ * `__proto__` key. Translations parsed from JSON can carry one as an own property,
+ * and `Object.assign` would then replace the prototype of `msg`.
+ */
+function copyMessages(target: object, source: object) {
+  for (const key of Reflect.ownKeys(source)) {
+    if (key === "__proto__" || !Object.prototype.propertyIsEnumerable.call(source, key)) continue;
+    (target as Record<PropertyKey, unknown>)[key] = (source as Record<PropertyKey, unknown>)[key];
   }
 }
 
