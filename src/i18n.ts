@@ -114,5 +114,8 @@ function copyMessages(target: object, source: object) {
 
 /** The browser's preferred language, or `undefined` outside a browser or when none is set. */
 function browserLang(): string | undefined {
-  return typeof window === "undefined" ? undefined : window.navigator.languages?.[0];
+  if (typeof window === "undefined") return undefined;
+  const nav = window.navigator as Partial<Navigator> | undefined;
+  // Some embedded browsers leave `languages` empty or unset but do set `language`.
+  return nav?.languages?.[0] || nav?.language || undefined;
 }

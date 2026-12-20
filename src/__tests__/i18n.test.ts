@@ -235,6 +235,25 @@ describe("I18N defaults and browser language", () => {
     expect(i18n.msg.test).toBe("test");
   });
 
+  it("falls back to navigator.language when languages is empty or unset", () => {
+    vi.stubGlobal("window", { navigator: { languages: [], language: "es-ES" } });
+    const i18n = new I18N(en);
+    i18n.add("es", es);
+    expect(i18n.realCurrentLang).toBe("es");
+
+    vi.stubGlobal("window", { navigator: { language: "es-AR" } });
+    const i18n2 = new I18N(en);
+    i18n2.add("es", es);
+    expect(i18n2.currentLang).toBe("es-AR");
+    expect(i18n2.realCurrentLang).toBe("es");
+  });
+
+  it("uses the default language when window has no navigator", () => {
+    vi.stubGlobal("window", {});
+    const i18n = new I18N(en);
+    expect(i18n.currentLang).toBe("en");
+  });
+
   it("getMessage returns the message's own type", () => {
     const i18n = new I18N(en);
 

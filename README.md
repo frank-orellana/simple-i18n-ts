@@ -52,7 +52,7 @@ i18n.add('es', es)               // TypeScript errors here if es is missing a ke
 export const t = i18n.msg
 ```
 
-The page starts in the browser's language if it has been added (a browser set to `es-MX` gets `es`), and in the default language otherwise.
+The page starts in the browser's language if it has been added (a browser set to `es-MX` gets `es`), and in the default language otherwise. Language names match regardless of case, and `-` or `_` both work as the separator (`en-GB`, `en-gb` and `en_GB` are the same language).
 
 ### 3. Use the messages
 

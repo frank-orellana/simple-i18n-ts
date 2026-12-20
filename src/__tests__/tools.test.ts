@@ -47,4 +47,29 @@ describe("tools", () => {
     expect(matchLang("es_MX", availableLanguages, "en")).toBe("es");
     expect(matchLang("haw-US", availableLanguages, "en")).toBe("en");
   });
+
+  it("matches without regard to case or separator", () => {
+    const availableLanguages = new Map<string, null>([
+      ["en", null],
+      ["en-gb", null],
+      ["pt_BR", null],
+      ["ES", null],
+    ]);
+
+    expect(matchLang("en-GB", availableLanguages, "en")).toBe("en-gb");
+    expect(matchLang("EN-gb", availableLanguages, "en")).toBe("en-gb");
+    expect(matchLang("pt-BR", availableLanguages, "en")).toBe("pt_BR");
+    expect(matchLang("pt-br", availableLanguages, "en")).toBe("pt_BR");
+    expect(matchLang("es-MX", availableLanguages, "en")).toBe("ES");
+    expect(matchLang("pt-PT", availableLanguages, "en")).toBe("en");
+  });
+
+  it("prefers an exact regional match over the base language", () => {
+    const availableLanguages = new Map<string, null>([
+      ["es", null],
+      ["es-mx", null],
+    ]);
+
+    expect(matchLang("es-MX", availableLanguages, "es")).toBe("es-mx");
+  });
 });
