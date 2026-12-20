@@ -33,7 +33,7 @@ pnpm exec tsc --ignoreConfig --noEmit --strict --module esnext --moduleResolutio
 
 - **TypeScript is pinned to 6.x.** typescript-eslint and vue-tsc don't support TypeScript 7 yet. Don't upgrade it until they do.
 - **Relative imports in `src/` use the `.js` extension** (`import { matchLang } from "./tools.js"`), as ES modules require.
-- **`msg` is updated in place** by `selectLang` (`Object.assign`), never replaced. Apps keep references to it (`const t = i18n.msg`), and Vue's reactivity relies on it staying the same object.
+- **`msg` is updated in place** by `selectLang`, never replaced. Apps keep references to it (`const t = i18n.msg`), and Vue's reactivity relies on it staying the same object. The copy is done by `copyMessages` in [src/i18n.ts](src/i18n.ts), not `Object.assign`: a translation parsed from JSON can hold `__proto__` as an own key, and `Object.assign` would then replace the prototype of `msg`.
 - **`_currentLang` and `_realCurrentLang` are public on purpose**, marked `@internal`. With `private` or `#private` fields, Vue's `reactive(new I18N(...))` no longer type-checks as an `I18N`, and `#private` fields throw behind its proxy. `stripInternal` in `tsconfig.json` removes them from the published types.
 - **`add` and `addPartial` may change the selected language**: they select the language they register when it is the best match for `currentLang` (the requested language). `addPartial` goes through `add`.
 - **Every public member has a JSDoc comment.** Agents and editors read these from `dist/i18n.d.ts`, so keep them accurate when behavior changes.
@@ -55,6 +55,7 @@ Each folder in `examples/` is a standalone pnpm project with its own lockfile an
 ```sh
 pnpm version patch|minor   # runs lint, bumps package.json, commits and tags vX.Y.Z
 git push origin main --tags
+# wait for the CI run on main to pass
 pnpm publish               # prepare rebuilds dist/ from scratch first
 ```
 
