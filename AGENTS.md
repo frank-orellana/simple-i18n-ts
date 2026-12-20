@@ -23,7 +23,7 @@ pnpm coverage    # single run with a coverage report
 pnpm lint        # ESLint (typescript-eslint)
 ```
 
-Before finishing a change, run `pnpm lint`, `pnpm vitest run` and `pnpm build`. The build excludes test files, so type-check them with:
+Before finishing a change, run `pnpm lint`, `pnpm vitest run` and `pnpm build`. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same checks on every pull request, plus the test type-check below, a check of the published files and `pnpm audit`. The build excludes test files, so type-check them with:
 
 ```sh
 pnpm exec tsc --ignoreConfig --noEmit --strict --module esnext --moduleResolution bundler --target es2022 --lib es2022,dom --skipLibCheck src/__tests__/*.ts
@@ -39,6 +39,8 @@ pnpm exec tsc --ignoreConfig --noEmit --strict --module esnext --moduleResolutio
 - **Every public member has a JSDoc comment.** Agents and editors read these from `dist/i18n.d.ts`, so keep them accurate when behavior changes.
 - **Keep the README in step with the code.** The test "README usage sample works" in [i18n.test.ts](src/__tests__/i18n.test.ts) mirrors the README's usage sample; update both together.
 - **Breaking changes** need a minor version bump while the version is 0.x, and an entry in the README's "Upgrading" section.
+
+Known follow-ups that are not done yet are listed in [TODO.md](TODO.md).
 
 ## Examples
 
