@@ -1,6 +1,6 @@
 {
   "name": "simple-i18n-ts",
-  "version": "0.2.2",
+  "version": "1.0.0",
   "description": "Type-safe internationalization (i18n) for TypeScript and JavaScript. Translations are plain objects, and TypeScript flags missing keys. Works with Vue, React or no framework.",
   "keywords": [
     "i18n",
