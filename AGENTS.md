@@ -23,7 +23,7 @@ pnpm coverage    # single run with a coverage report
 pnpm lint        # ESLint (typescript-eslint)
 ```
 
-Before finishing a change, run `pnpm lint`, `pnpm vitest run` and `pnpm build`. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same checks on every pull request, plus the test type-check below, a check of the published files and `pnpm audit`. The build excludes test files, so type-check them with:
+Before finishing a change, run `pnpm lint`, `pnpm vitest run` and `pnpm build`. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same checks on every pull request, plus the test type-check below, a check of the published files, `pnpm audit`, and a clean install and build of each example. The build excludes test files, so type-check them with:
 
 ```sh
 pnpm exec tsc --ignoreConfig --noEmit --strict --module esnext --moduleResolution bundler --target es2022 --lib es2022,dom --skipLibCheck src/__tests__/*.ts
