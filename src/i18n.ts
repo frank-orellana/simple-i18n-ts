@@ -8,7 +8,7 @@ import { matchLang } from "./tools.js";
  * const es = { title: 'Hola', items: (n: number) => `${n} artículos` }
  *
  * const i18n = new I18N(en)              // en is the default language
- * i18n.add('es', es)                     // type error if es is missing a key from en
+ * i18n.add('es', es)                     // type error if es is missing a key from en; throws at run time too
  * i18n.addPartial('en-GB', { title: 'Hello!' }) // only the differences; the rest comes from en
  *
  * const t = i18n.msg
@@ -20,7 +20,11 @@ export class I18N<M extends object> {
   /** Name given to the default language when the constructor gets none: `"en"`. */
   static readonly defaultLangName = "en";
 
-  /** Every registered language. Languages added with `addPartial` are stored already merged with their fallback. */
+  /**
+   * Every registered language. Partial languages (added with `addPartial`) are stored merged
+   * with their fallback, and refreshed when they are selected, so after a change to their
+   * fallback their entry here is up to date only once they are selected again.
+   */
   readonly langs = new Map<string, M>();
   /** Messages of the selected language. Updated in place by `selectLang`, so references to it stay current. */
   readonly msg: M;
@@ -30,13 +34,17 @@ export class I18N<M extends object> {
   // (private members would still appear in the .d.ts). `stripInternal` hides them instead.
   /** @internal */ _currentLang: string;
   /** @internal */ _realCurrentLang: string;
+  /** @internal The requested languages, best first. */
+  _requested: string[] = [];
+  /** @internal */ _partials = new Map<string, { messages: Partial<M>; fallback: string }>();
 
   /**
    * @param defaultMsgs Messages of the default language. Their type defines the keys every other language must have.
    * @param langName Name of the default language. Defaults to `"en"`.
    *
-   * Requests the browser's preferred language (the default language outside a browser).
-   * It is selected as soon as a matching language is added with `add` or `addPartial`.
+   * Requests the browser's preferred languages (the default language outside a browser).
+   * The first one that matches a registered language is selected, as soon as that language is
+   * added with `add` or `addPartial`.
    */
   constructor(defaultMsgs: M, langName = I18N.defaultLangName) {
     this.defaultLangName = langName || I18N.defaultLangName;
@@ -65,39 +73,83 @@ export class I18N<M extends object> {
     return this._realCurrentLang;
   }
 
-  /** Switches to `lang`, or to the browser's preferred language when omitted. */
-  selectLang(lang = browserLang() ?? this.defaultLangName) {
-    this._currentLang = lang;
-    this._realCurrentLang = matchLang(lang, this.langs, this.defaultLangName);
-    copyMessages(this.msg, this.langs.get(this._realCurrentLang) as M);
+  /**
+   * Switches to `lang`. Without an argument, requests the browser's preferred languages:
+   * the first one that matches a registered language is used, else the default language.
+   */
+  selectLang(lang?: string) {
+    const requested = lang !== undefined ? [lang] : browserLangs();
+    this._requested = requested.length ? requested : [this.defaultLangName];
+    this._apply();
   }
 
   /**
-   * Registers a complete translation. If it is the best match for the requested
-   * language (see `currentLang`), or replaces the one in use, it is selected.
+   * Registers a complete translation. Every key of the default language must be present;
+   * a missing key throws, since it would otherwise show up as a blank or stale text. Use
+   * `addPartial` for a translation that only overrides some messages.
+   *
+   * If the new language is now the best match for the requested languages (see `currentLang`),
+   * or replaces the one in use, it is selected.
+   * @throws if `messages` is missing a key of the default language.
    */
   add(langName: string, messages: M) {
-    this.langs.set(langName, messages);
-    if (matchLang(this._currentLang, this.langs, this.defaultLangName) === langName) {
-      this.selectLang(this._currentLang);
+    const missing = Object.keys(this.defaultLang).filter((key) => !(key in messages));
+    if (missing.length) {
+      throw new Error(`Language "${langName}" is missing: ${missing.join(", ")}`);
     }
+    this._partials.delete(langName);
+    this.langs.set(langName, messages);
+    this._apply();
   }
 
   /**
    * Registers a translation of only some messages; the rest come from `fallbackLangName`.
+   * The fallback is read when the language is selected, so replacing it later is picked up.
    * Selected under the same conditions as `add`.
-   * @throws if `fallbackLangName` has not been registered yet.
+   * @throws if `fallbackLangName` has not been registered yet, or would fall back to `langName`.
    */
   addPartial(langName: string, messages: Partial<M>, fallbackLangName = this.defaultLangName) {
-    const fallback = this.langs.get(fallbackLangName);
-    if (!fallback) throw new Error(`Unknown fallback language "${fallbackLangName}"`);
-    this.add(langName, { ...fallback, ...messages });
+    if (!this.langs.has(fallbackLangName)) {
+      throw new Error(`Unknown fallback language "${fallbackLangName}"`);
+    }
+    for (let name: string | undefined = fallbackLangName; name !== undefined; ) {
+      if (name === langName) throw new Error(`Language "${langName}" cannot fall back to itself`);
+      name = this._partials.get(name)?.fallback;
+    }
+    this._partials.set(langName, { messages, fallback: fallbackLangName });
+    this.langs.set(langName, this._messagesFor(langName)); // so the name can be matched and used as a fallback
+    this._apply();
   }
 
   /** Returns one message of the selected language. Same as `msg[messageId]`. */
   getMessage<K extends keyof M>(messageId: K): M[K] {
     return this.msg[messageId];
   }
+
+  /** @internal Selects the best registered match for `_requested` and copies its messages into `msg`. */
+  _apply() {
+    this._currentLang = this._requested[0];
+    this._realCurrentLang = firstMatch(this._requested, this.langs, this.defaultLangName);
+    copyMessages(this.msg, this._messagesFor(this._realCurrentLang));
+  }
+
+  /** @internal The messages of `name`; a partial language is merged with its fallback now. */
+  _messagesFor(name: string): M {
+    const partial = this._partials.get(name);
+    if (!partial) return this.langs.get(name) as M;
+    const merged = { ...this._messagesFor(partial.fallback), ...partial.messages } as M;
+    this.langs.set(name, merged);
+    return merged;
+  }
+}
+
+/** The first of `tags` that matches a registered language, else `fallback`. */
+function firstMatch(tags: string[], langs: ReadonlyMap<string, unknown>, fallback: string): string {
+  for (const tag of tags) {
+    const match = matchLang(tag, langs, "");
+    if (match) return match;
+  }
+  return fallback;
 }
 
 /**
@@ -112,10 +164,12 @@ function copyMessages(target: object, source: object) {
   }
 }
 
-/** The browser's preferred language, or `undefined` outside a browser or when none is set. */
-function browserLang(): string | undefined {
-  if (typeof window === "undefined") return undefined;
+/** The browser's preferred languages, best first. Empty outside a browser or when none is set. */
+function browserLangs(): string[] {
+  if (typeof window === "undefined") return [];
   const nav = window.navigator as Partial<Navigator> | undefined;
+  const languages = (nav?.languages ?? []).filter(Boolean);
   // Some embedded browsers leave `languages` empty or unset but do set `language`.
-  return nav?.languages?.[0] || nav?.language || undefined;
+  if (languages.length) return [...languages];
+  return nav?.language ? [nav.language] : [];
 }

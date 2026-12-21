@@ -172,7 +172,7 @@ The translation files and `i18n.ts` work as plain `.js` files too. Add `// @ts-c
 
 - `new I18N(messages, langName = 'en')` registers the default language. Missing translations fall back to it.
 - `selectLang('es')` switches language. Language tags are matched loosely, so `'es-MX'` falls back to `'es'` and then to the default language.
-- The browser's preferred language (`navigator.languages[0]`) is requested automatically when the instance is created; outside a browser, the default language is. `selectLang()` with no argument requests it again.
+- The browser's preferred languages (`navigator.languages`, best first) are requested automatically when the instance is created; outside a browser, the default language is. The first one that matches a registered language is used, so with `['fr', 'es']` and only Spanish registered, Spanish is selected. `selectLang()` with no argument requests them again.
 - `add` and `addPartial` switch to the language they register if it is the best match for the requested language. So registration order doesn't matter, and a language you selected explicitly is kept.
 - `currentLang` is the language that was requested. `realCurrentLang` is the language actually in use after fallback.
 
@@ -190,9 +190,19 @@ t.nameLabel  // => 'Name' (from en)
 
 To fall back to a language other than the default, pass it as the third argument, e.g. `i18n.addPartial('es-AR', esAR, 'es')`.
 
-## Upgrading from 0.1
+## Upgrading
 
 Typical usage (`new I18N`, `add`, `addPartial`, `selectLang`, `msg`) works as before. These changes may affect you:
+
+### From 0.2 to 1.0
+
+- **`add` throws if the translation is missing a key of the default language.** TypeScript already flagged this. Plain JavaScript and JSON data used to show a blank or stale text instead. If you want a partial translation, use `addPartial`.
+- **Browser languages are tried in order.** With `navigator.languages` set to `['fr', 'es']` and only Spanish registered, Spanish is selected. Before, only the first language was tried, so the default language was used.
+- **Partial languages read their fallback when selected.** Replacing the fallback language later now updates them. Before, they kept the messages from the time they were added.
+- **`addPartial` refuses a fallback chain that loops back to the language being added.**
+- **The compiled output targets ES2020** (it was ES2016). Object spreads are no longer compiled to `Object.assign`. This needs Node 14 or later, or a browser released from 2020 on.
+
+### From 0.1 to 0.2
 
 - **`langs` and `defaultLang` hold the messages directly.** Replace `i18n.langs.get('es')?.messages` with `i18n.langs.get('es')`, and `i18n.defaultLang.messages` with `i18n.defaultLang`.
 - **The `Language`, `Messages` and `AddOptions` exports are removed.** Where you used `Messages` as a type constraint, use `object`, e.g. `<M extends object>`.
