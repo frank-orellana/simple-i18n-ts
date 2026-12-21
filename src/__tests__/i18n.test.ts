@@ -377,3 +377,67 @@ describe("I18N selects languages as they are added", () => {
     expect(i18n.msg[key]).toBe("es symbol");
   });
 });
+
+describe("I18N 1.0 behavior", () => {
+  const en = { title: "Title", body: "Body" };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("add throws when a key of the default language is missing", () => {
+    const i18n = new I18N(en);
+    // Untyped callers (plain JavaScript, JSON) can pass an incomplete object.
+    expect(() => i18n.add("es", { title: "Título" } as typeof en)).toThrow(
+      'Language "es" is missing: body'
+    );
+    expect(i18n.langs.has("es")).toBe(false);
+  });
+
+  it("addPartial reads its fallback when selected, so later changes are picked up", () => {
+    const i18n = new I18N(en);
+    i18n.addPartial("en-GB", { body: "Body (GB)" });
+    i18n.add("en", { title: "New title", body: "New body" });
+
+    i18n.selectLang("en-GB");
+    expect(i18n.msg.title).toBe("New title");
+    expect(i18n.msg.body).toBe("Body (GB)");
+  });
+
+  it("refuses a partial language that would fall back to itself", () => {
+    const i18n = new I18N(en);
+    i18n.add("es", { title: "t", body: "b" });
+    i18n.addPartial("es-AR", { title: "x" }, "es");
+    expect(() => i18n.addPartial("es", { title: "y" }, "es-AR")).toThrow(
+      'Language "es" cannot fall back to itself'
+    );
+  });
+
+  it("selects the first browser language that has a match", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["fr-FR", "es-MX"] } });
+    const i18n = new I18N(en);
+    i18n.add("es", { title: "Hola", body: "Cuerpo" });
+
+    expect(i18n.currentLang).toBe("fr-FR");
+    expect(i18n.realCurrentLang).toBe("es");
+    expect(i18n.msg.title).toBe("Hola");
+  });
+
+  it("switches to a better-ranked browser language when it is added", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["fr", "es"] } });
+    const i18n = new I18N(en);
+    i18n.add("es", { title: "Hola", body: "Cuerpo" });
+    expect(i18n.realCurrentLang).toBe("es");
+
+    i18n.add("fr", { title: "Titre", body: "Corps" });
+    expect(i18n.realCurrentLang).toBe("fr");
+    expect(i18n.msg.title).toBe("Titre");
+  });
+
+  it("uses the default language when no browser language matches", () => {
+    vi.stubGlobal("window", { navigator: { languages: ["ja", "ko"] } });
+    const i18n = new I18N(en);
+    i18n.add("es", { title: "Hola", body: "Cuerpo" });
+    expect(i18n.realCurrentLang).toBe("en");
+  });
+});
