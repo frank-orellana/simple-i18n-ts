@@ -52,6 +52,8 @@ Each folder in `examples/` is a standalone pnpm project with its own lockfile an
 
 ## Releasing
 
+`main` requires the CI checks (`check (22)` and `check (24)`), so changes go in through pull requests. The repository owner is exempt and can push directly, which the release steps below rely on.
+
 ```sh
 pnpm version patch|minor   # runs lint, bumps package.json, commits and tags vX.Y.Z
 git push origin main --tags

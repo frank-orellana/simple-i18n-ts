@@ -31,9 +31,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx}\" ",
     "lint": "eslint",
     "prepare": "pnpm build",
-    "preversion": "pnpm lint",
-    "sonar": "pnpm coverage && npx sonar-scanner -Dsonar.login=$SONAR_LOGIN",
-    "sonar:win": "pnpm coverage && npx sonar-scanner -Dsonar.login=%SONAR_LOGIN%"
+    "preversion": "pnpm lint"
   },
   "author": "Frank Orellana <franklin99@gmail.com>",
   "repository": {
@@ -50,7 +48,6 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
-    "sonar-scanner": "^3.1.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"

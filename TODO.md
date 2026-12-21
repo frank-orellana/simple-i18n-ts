@@ -2,13 +2,6 @@
 
 Follow-ups from the December 2026 audit (performance, security and good practices) that were not fixed in code. Fixed items went in as pull requests: safer copying of messages (`__proto__` keys), case-insensitive language matching with a `navigator.language` fallback, and CI.
 
-## Security
-
-- [ ] **Sonar token on the command line.** The `sonar` scripts pass the token as `-Dsonar.login=$SONAR_LOGIN`, which shows it in the process list, and `sonar.login` is deprecated in recent SonarQube versions. The scanner reads a `SONAR_TOKEN` environment variable by itself, so the scripts could drop the flag. Not changed because it renames the variable you set locally.
-- [ ] **`sonar-scanner` npm package.** Version 3.1.0 is old and downloads a scanner binary during `pnpm install` (it is in `allowBuilds`), including on every CI run. Consider `@sonar/scan`, or running the scanner outside the project's dependencies.
-- [ ] **npm publishing.** Make sure the npm account uses two-factor authentication for publishing. Consider publishing from GitHub Actions with npm trusted publishing and provenance, so each release is tied to a commit.
-- [ ] **Branch protection.** Require the new CI check on `main` in the GitHub repository settings.
-
 ## Good practices
 
 - [ ] **Keys missing at run time.** TypeScript stops a translation from missing keys, but plain JavaScript callers can pass one anyway. Switching to it then keeps the previous language's text for the missing keys, not the default language's. `selectLang` could merge over the default language. This changes behavior, so it needs a decision.
