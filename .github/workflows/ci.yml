@@ -40,3 +40,26 @@ jobs:
       - name: Audit dependencies
         if: matrix.node == 22
         run: pnpm audit --audit-level high
+
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      # The examples use the library through link:../.., so the root has to be installed and built first.
+      - run: pnpm install --frozen-lockfile
+      - name: Build the examples
+        run: |
+          for dir in examples/*/; do
+            echo "::group::$dir"
+            (cd "$dir" && pnpm install --frozen-lockfile && pnpm build)
+            echo "::endgroup::"
+          done

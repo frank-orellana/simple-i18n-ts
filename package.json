@@ -31,7 +31,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx}\" ",
     "lint": "eslint",
     "prepare": "pnpm build",
-    "preversion": "pnpm lint"
+    "preversion": "pnpm lint",
+    "prepublishOnly": "pnpm lint && pnpm vitest run"
   },
   "author": "Frank Orellana <franklin99@gmail.com>",
   "repository": {
@@ -43,6 +44,7 @@
     "url": "https://github.com/frank-orellana/simple-i18n-ts/issues"
   },
   "license": "MIT",
+  "packageManager": "pnpm@10.34.10",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
