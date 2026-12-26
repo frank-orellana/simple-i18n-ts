@@ -44,7 +44,7 @@
     "url": "https://github.com/frank-orellana/simple-i18n-ts/issues"
   },
   "license": "MIT",
-  "packageManager": "pnpm@10.34.10",
+  "packageManager": "pnpm@12.31.0",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
